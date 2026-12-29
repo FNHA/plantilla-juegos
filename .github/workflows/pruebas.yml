@@ -11,5 +11,6 @@ jobs:
         with: {node-version: 20}
       - run: python3 build.py
       - run: cd tests && npm install && npx playwright install --with-deps chromium
+      - run: cd tests && node ideas.mjs
       - run: cd tests && node sim.js
       - run: cd tests && node moviles.mjs

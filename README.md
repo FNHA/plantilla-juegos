@@ -18,6 +18,7 @@ Ejemplo en marcha: https://fnha.github.io/plantilla-juegos/
 | Emojis | Burbuja 💬 en el móvil; el emoji sale grande en la tele. | `core.js` |
 | Reglas | Botón ❓ en la tele y 📖 en el móvil con las reglas del juego. | `core.js` |
 | Guardado | Se guarda solo; botón "↩ Continuar" y "🔁 Revancha". | `core.js` |
+| Ideas al final | Al salir de la pantalla final, la tele pregunta si alguien tiene una idea para mejorar el juego (se puede saltar); los móviles la mandan escrita. Se guardan en el navegador de la tele, junto a las de los demás juegos, y se leen en la página de inicio. `GAME.ideas` cambia las respuestas rápidas. | `src/core/ideas.js` |
 | Actualización automática | La web comprueba `version.json` cada minuto y se recarga sola en un momento tranquilo, sin perder la partida. | `src/core/web.js` |
 | Sin conexión | La tele guarda una copia completa (service worker) y se puede instalar como aplicación. | `web.js`, `sw_tpl.js` |
 | Sonidos | Clics, dados, avisos y fanfarria sintetizados. | `fx.js` |
@@ -71,7 +72,7 @@ node moviles.mjs                 # tele + 2 móviles en Chrome con un servidor M
 
 ```
 src/index.html        esqueleto y estilos (tele y móvil)
-src/core/             núcleo común: qr.js, util.js, net.js, fx.js, core.js, web.js
+src/core/             núcleo común: qr.js, util.js, ideas.js, net.js, fx.js, core.js, web.js
 src/juego/juego.js    el juego (lo único que cambia de un juego a otro)
 build.py, sw_tpl.js   compilación y copia sin conexión
 iconos/               iconos de la aplicación

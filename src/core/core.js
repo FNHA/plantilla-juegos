@@ -164,7 +164,7 @@ function snapshot(seat){
     log:(G.log||[]).slice(-3),winner:G.winner,rules:GAME.rules,
     ro:G.phase==='order'&&G.ro?{who:roWho(),busy:UI.busy,res:G.ro.rounds.map(r=>r.e.map(x=>[x.p,x.d?x.d[0]+x.d[1]:0])),ord:G.ro.order}:null};
   return S;}
-function pushState(now){if(!ROOM||PAD.on||!G)return;clearTimeout(pushT);const go=()=>{try{ROOM.emit('state',seat=>snapshot(typeof seat==='number'?seat:-1));}catch(e){}};if(now||window.__fast)go();else pushT=setTimeout(go,120);}
+function pushState(now){if(!ROOM||PAD.on||!G)return;clearTimeout(pushT);const go=()=>{if(!G)return;try{ROOM.emit('state',seat=>snapshot(typeof seat==='number'?seat:-1));}catch(e){}};if(now||window.__fast)go();else pushT=setTimeout(go,120);}
 function lobbyAll(){if(!ROOM||PAD.on)return;if(!G)ROOM.emit('lobby',lobbySnap());}
 function hostInit(){if(!STANDALONE)return;const r=netRoom();
   ROOM=relayRoom(true,r.id,r.k,{net:()=>{const e=document.getElementById('qrst');if(e)e.innerHTML=qrStatus();},
@@ -174,7 +174,8 @@ function hostInit(){if(!STANDALONE)return;const r=netRoom();
     if(data.a==='act'&&G.phase==='play'&&G.current===seat&&!isAI(seat))doAct(seat,data.id);
     else if(data.a==='roll'&&G.phase==='order')roRoll(seat);
     else if(data.a==='go'&&G.phase==='order')roDone();
-    else if(data.a==='emo')showEmo(seat,data.e);});
+    else if(data.a==='emo')showEmo(seat,data.e);
+    else if(data.a==='idea'&&G.phase==='over')IDEAS.recibe(JUEGO(),data.t,G.players[seat].name,G.id);});
 }
 function readMenuSafe(){try{if(document.getElementById('nm0'))readMenu();}catch(e){}}
 
@@ -224,5 +225,9 @@ function padRender(){if(!PAD.on)return;const S=PAD.state,L=PAD.lobby;let h='';
   $('#pad').innerHTML=h;}
 
 /* ---------- arranque ---------- */
-function boot(){menuInit();window.__PADSTATE=()=>PAD.state;if(padInit())return;hostInit();render();
+/* ideas de los jugadores al acabar: ver src/core/ideas.js */
+const JUEGO=()=>GAME.title.charAt(0)+GAME.title.slice(1).toLowerCase();
+function ideasInit(){if(PAD.on)IDEAS.movil({juego:JUEGO(),fin:()=>PAD.state&&PAD.state.phase==='over'&&PAD.seat>=0&&(PAD.state.id||1),envia:t=>padSend({a:'idea',t}),rapidas:GAME.ideas});
+  else IDEAS.tele({juego:JUEGO(),fin:()=>G&&G.phase==='over'&&G.id,salir:'[data-act="again"],[data-act="menu"]',vuelve:b=>`[data-act="${b.dataset.act}"]`,moviles:()=>NET.phones,rapidas:GAME.ideas});}
+function boot(){menuInit();window.__PADSTATE=()=>PAD.state;if(padInit()){ideasInit();return;}hostInit();render();ideasInit();
   window.__G=()=>G;window.__UI=UI;window.__RA=()=>{render();pushState(true);};window.__JOIN=()=>joinURL();window.__GAME=GAME;}
